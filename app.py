@@ -1,4 +1,5 @@
 import json
+import os
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlsplit
@@ -10,7 +11,8 @@ records = {}
 def lookup(resource, port, identifier):
     if type(identifier) is not int or identifier <= 0:
         raise ValueError(f"invalid ID for {resource}")
-    connection = HTTPConnection("127.0.0.1", port, timeout=2)
+    host = os.getenv(f"{resource.upper()}_HOST", "127.0.0.1")
+    connection = HTTPConnection(host, port, timeout=2)
     try:
         connection.request("GET", f"/{resource}/{identifier}")
         response = connection.getresponse()
@@ -80,5 +82,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with HTTPServer(("127.0.0.1", 8003), Handler) as server:
+    with HTTPServer((os.getenv("BIND_HOST", "127.0.0.1"), 8003), Handler) as server:
         server.serve_forever()
